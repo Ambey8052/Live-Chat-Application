@@ -19,10 +19,30 @@ app.use(express.json());
 // Create HTTP server
 const server = http.createServer(app);
 
+const explicitAllowedOrigins = [
+    process.env.CLIENT_URL,
+    "https://live-chat-application-byd9.onrender.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+].filter(Boolean);
+
+const isPrivateLanOrigin = (origin = "") => {
+    return /^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[0-1]))\.[\d.]+:\d+$/.test(origin);
+};
+
 // Setup Socket.IO
 const io = new Server(server, {
     cors: {
-        origin: ["https://live-chat-application-byd9.onrender.com"],
+        origin: (origin, callback) => {
+            if (!origin || explicitAllowedOrigins.includes(origin) || isPrivateLanOrigin(origin)) {
+                callback(null, true);
+                return;
+            }
+
+            callback(new Error("Origin not allowed by Socket.IO CORS"));
+        },
         methods: ["GET", "POST"]
     }
 });

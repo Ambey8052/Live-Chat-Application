@@ -29,7 +29,7 @@ const Invite = ({ room }) => {
       setIsLoading(true);
       setStatus("");
       const authUser = JSON.parse(localStorage.getItem("authUser") || "null");
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:9006"}/invite`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "https://live-chat-application-byd9.onrender.com"}/invite`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

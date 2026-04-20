@@ -17,7 +17,7 @@ const SignIn = () => {
     try {
       setError("");
       setIsLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:9006"}/signin`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || "https://live-chat-application-byd9.onrender.com"}/signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
