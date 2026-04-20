@@ -1,0 +1,81 @@
+import express from 'express';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import { Server } from 'socket.io';
+import http from 'http';
+import dotenv from 'dotenv';
+import authRoutes from './routes/authRoutes.js'
+
+// Load environment variables
+dotenv.config();
+
+// Create Express app
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Create HTTP server
+const server = http.createServer(app);
+
+// Setup Socket.IO
+const io = new Server(server, {
+    cors: {
+        origin: ["http://localhost:5173"],
+        methods: ["GET", "POST"]
+    }
+});
+
+// Socket connection
+io.on("connection", (socket) => {
+    console.log("User Connected:", socket.id);
+    
+    socket.on("join_room",(data)=>{
+        socket.join(data)
+        console.log(`User ID :- ${socket.id} joined room`)
+    })
+
+    socket.on("send_msg",(data)=>{console.log("Please send msg",data)
+    socket.to(data.room).emit("receive_msg",data)
+    
+    })
+
+    socket.on("disconnect", () => {
+        console.log("User Disconnected:", socket.id);
+    });
+});
+
+// Check ENV
+if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI missing in .env file");
+}
+
+// Port
+const PORT = process.env.PORT || 9006;
+
+
+app.use('/',authRoutes);
+
+// Start server after DB connection
+const startServer = async () => {
+    try {
+        await mongoose.connect(process.env.MONGO_URI, {
+            dbName: "ChatApp",
+            family: 4,
+        });
+
+        console.log("MongoDB is connected");
+
+        server.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("MongoDB connection failed:");
+        console.error(error.message);
+        process.exit(1); // stop app if DB fails
+    }
+};
+
+startServer();
