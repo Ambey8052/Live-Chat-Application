@@ -8,7 +8,7 @@ import Features from './components/Features.jsx';
 import Invite from './pages/Invite.jsx';
 
 
-const socket = io.connect('http://localhost:9006');
+const socket = io.connect('https://live-chat-application-byd9.onrender.com');
 
 function ChatRoute() {
   const location = useLocation();
