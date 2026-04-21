@@ -7,6 +7,25 @@ const Chatbox = ({ socket, username, room }) => {
     const [msgList, setmsgList] = useState([]);
     const endRef = useRef(null);
     const notificationSound = new Audio(music);
+
+    useEffect(() => {
+      if (!room?.trim()) {
+        return;
+      }
+
+      const joinRoom = () => {
+        socket.emit("join_room", room.trim());
+      };
+
+      // Join once on mount and also after reconnection.
+      joinRoom();
+      socket.on("connect", joinRoom);
+
+      return () => {
+        socket.off("connect", joinRoom);
+      };
+    }, [socket, room]);
+
     const sendmsg = async () => {
         if (currentMsg.trim() !== "") {
             const now = new Date();

@@ -15,21 +15,30 @@ const app = express();
 // Create HTTP server
 const server = http.createServer(app);
 
+const normalizeOrigin = (value = "") => value.trim().replace(/\/$/, "");
+
 const explicitAllowedOrigins = [
     process.env.CLIENT_URL,
+    ...(process.env.CLIENT_URLS || "").split(",").map((value) => value.trim()),
     "https://live-chat-application-byd9.onrender.com",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:5174",
     "http://127.0.0.1:5174",
-].filter(Boolean);
+].filter(Boolean).map(normalizeOrigin);
 
 const isPrivateLanOrigin = (origin = "") => {
     return /^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[0-1]))\.[\d.]+:\d+$/.test(origin);
 };
 
+const isVercelPreviewOrigin = (origin = "") => {
+    return /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+};
+
 const allowCorsOrigin = (origin, callback) => {
-    if (!origin || explicitAllowedOrigins.includes(origin) || isPrivateLanOrigin(origin)) {
+    const normalizedOrigin = normalizeOrigin(origin);
+
+    if (!normalizedOrigin || explicitAllowedOrigins.includes(normalizedOrigin) || isPrivateLanOrigin(normalizedOrigin) || isVercelPreviewOrigin(normalizedOrigin)) {
         callback(null, true);
         return;
     }
