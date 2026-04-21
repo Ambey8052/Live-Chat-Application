@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_URL } from "../config/endpoints";
 
 const SignUp = () => {
   const [username, setUsername] = useState("");
@@ -18,7 +19,7 @@ const SignUp = () => {
     try {
       setError("");
       setIsLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "https://live-chat-application-byd9.onrender.com"}/signup`, {
+      const response = await fetch(`${API_URL}/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

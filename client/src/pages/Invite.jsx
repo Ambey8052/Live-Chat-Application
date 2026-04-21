@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FiArrowLeft, FiMail, FiSend, FiCopy } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router-dom";
+import { API_URL } from "../config/endpoints";
 
 const Invite = ({ room }) => {
   const location = useLocation();
@@ -29,7 +30,7 @@ const Invite = ({ room }) => {
       setIsLoading(true);
       setStatus("");
       const authUser = JSON.parse(localStorage.getItem("authUser") || "null");
-      const response = await fetch(`${import.meta.env.VITE_API_URL || "https://live-chat-application-byd9.onrender.com"}/invite`, {
+      const response = await fetch(`${API_URL}/invite`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -12,10 +12,6 @@ dotenv.config();
 // Create Express app
 const app = express();
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-
 // Create HTTP server
 const server = http.createServer(app);
 
@@ -32,17 +28,26 @@ const isPrivateLanOrigin = (origin = "") => {
     return /^http:\/\/(192\.168|10\.|172\.(1[6-9]|2\d|3[0-1]))\.[\d.]+:\d+$/.test(origin);
 };
 
+const allowCorsOrigin = (origin, callback) => {
+    if (!origin || explicitAllowedOrigins.includes(origin) || isPrivateLanOrigin(origin)) {
+        callback(null, true);
+        return;
+    }
+
+    callback(new Error("Origin not allowed by CORS"));
+};
+
+// Middleware
+app.use(cors({
+    origin: allowCorsOrigin,
+    methods: ["GET", "POST"],
+}));
+app.use(express.json());
+
 // Setup Socket.IO
 const io = new Server(server, {
     cors: {
-        origin: (origin, callback) => {
-            if (!origin || explicitAllowedOrigins.includes(origin) || isPrivateLanOrigin(origin)) {
-                callback(null, true);
-                return;
-            }
-
-            callback(new Error("Origin not allowed by Socket.IO CORS"));
-        },
+        origin: allowCorsOrigin,
         methods: ["GET", "POST"]
     }
 });
@@ -87,7 +92,7 @@ const startServer = async () => {
 
         console.log("MongoDB is connected");
 
-        server.listen(PORT, () => {
+        server.listen(PORT, "0.0.0.0", () => {
             console.log(`Server is running on port ${PORT}`);
         });
 

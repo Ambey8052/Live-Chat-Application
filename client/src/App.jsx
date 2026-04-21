@@ -6,9 +6,10 @@ import SignIn from './pages/SignIn.jsx';
 import SignUp from './pages/SignUp.jsx';
 import Features from './components/Features.jsx';
 import Invite from './pages/Invite.jsx';
+import { SOCKET_URL } from './config/endpoints.js';
 
 
-const socket = io.connect('https://live-chat-application-byd9.onrender.com');
+const socket = io.connect(SOCKET_URL);
 
 function ChatRoute() {
   const location = useLocation();
