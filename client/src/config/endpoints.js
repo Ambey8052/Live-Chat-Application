@@ -8,6 +8,21 @@ const isLocalHost = (host = "") => {
   return host === "localhost" || host === "127.0.0.1" || host === "::1";
 };
 
+const isVercelHost = (host = "") => {
+  return /(^|\.)vercel\.app$/i.test(host);
+};
+
+const normalizeUrl = (value = "") => value.trim().replace(/\/$/, "");
+
+const isFrontendLikeUrl = (value = "") => {
+  try {
+    const url = new URL(normalizeUrl(value));
+    return url.origin === window.location.origin || isVercelHost(url.hostname);
+  } catch {
+    return false;
+  }
+};
+
 const resolveDefaultBaseUrl = () => {
   const host = window.location.hostname;
 
@@ -20,5 +35,10 @@ const resolveDefaultBaseUrl = () => {
 
 const defaultBaseUrl = resolveDefaultBaseUrl();
 
-export const API_URL = import.meta.env.VITE_API_URL || defaultBaseUrl;
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_URL;
+const configuredApiUrl = normalizeUrl(import.meta.env.VITE_API_URL || "");
+const configuredSocketUrl = normalizeUrl(import.meta.env.VITE_SOCKET_URL || "");
+
+export const API_URL = configuredApiUrl && !isFrontendLikeUrl(configuredApiUrl) ? configuredApiUrl : defaultBaseUrl;
+export const SOCKET_URL = configuredSocketUrl && !isFrontendLikeUrl(configuredSocketUrl)
+  ? configuredSocketUrl
+  : API_URL;
