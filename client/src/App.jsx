@@ -23,9 +23,10 @@ function ChatRoute() {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const storedChatSession = getStoredChatSession();
+  const normalizeRoom = (value = '') => value.trim().toLowerCase();
 
-  const username = location.state?.username || searchParams.get('username') || storedChatSession?.username || '';
-  const room = location.state?.room || searchParams.get('room') || storedChatSession?.room || '';
+  const username = (location.state?.username || searchParams.get('username') || storedChatSession?.username || '').trim();
+  const room = normalizeRoom(location.state?.room || searchParams.get('room') || storedChatSession?.room || '');
 
   if (!username || !room) {
     return <Home socket={socket} />;

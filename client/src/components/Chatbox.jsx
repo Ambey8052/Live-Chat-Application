@@ -7,14 +7,15 @@ const Chatbox = ({ socket, username, room }) => {
     const [msgList, setmsgList] = useState([]);
     const endRef = useRef(null);
     const notificationSound = new Audio(music);
+    const normalizedRoom = room?.trim().toLowerCase() || "";
 
     useEffect(() => {
-      if (!room?.trim()) {
+      if (!normalizedRoom) {
         return;
       }
 
       const joinRoom = () => {
-        socket.emit("join_room", room.trim());
+        socket.emit("join_room", normalizedRoom);
       };
 
       // Join once on mount and also after reconnection.
@@ -24,7 +25,7 @@ const Chatbox = ({ socket, username, room }) => {
       return () => {
         socket.off("connect", joinRoom);
       };
-    }, [socket, room]);
+    }, [socket, normalizedRoom]);
 
     const sendmsg = async () => {
         if (currentMsg.trim() !== "") {
@@ -32,7 +33,7 @@ const Chatbox = ({ socket, username, room }) => {
 
             const msgData = {
                 id: Math.random(),
-                room: room,
+              room: normalizedRoom,
                 author: username,
                 msg: currentMsg,
                 time: `${now.getHours() % 12 || 12}:${now.getMinutes().toString().padStart(2, "0")}`
@@ -71,7 +72,7 @@ const Chatbox = ({ socket, username, room }) => {
 
     {/* Header */}
     <div className="px-4 py-3 border-b border-white/20 text-sm text-white/70">
-      {username} • room {room}
+      {username} • room {normalizedRoom}
     </div>
 
     {/* Messages */}

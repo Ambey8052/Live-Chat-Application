@@ -21,10 +21,7 @@ const explicitAllowedOrigins = [
     process.env.CLIENT_URL,
     ...(process.env.CLIENT_URLS || "").split(",").map((value) => value.trim()),
     "https://live-chat-application-byd9.onrender.com",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
+ 
 ].filter(Boolean).map(normalizeOrigin);
 
 const isPrivateLanOrigin = (origin = "") => {
@@ -46,6 +43,8 @@ const allowCorsOrigin = (origin, callback) => {
     callback(new Error("Origin not allowed by CORS"));
 };
 
+const normalizeRoom = (value = "") => value.toString().trim().toLowerCase();
+
 // Middleware
 app.use(cors({
     origin: allowCorsOrigin,
@@ -66,12 +65,26 @@ io.on("connection", (socket) => {
     console.log("User Connected:", socket.id);
     
     socket.on("join_room",(data)=>{
-        socket.join(data)
-        console.log(`User ID :- ${socket.id} joined room`)
+        const room = normalizeRoom(data);
+        if (!room) {
+            return;
+        }
+
+        socket.join(room)
+        console.log(`User ID :- ${socket.id} joined room ${room}`)
     })
 
     socket.on("send_msg",(data)=>{console.log("Please send msg",data)
-    socket.to(data.room).emit("receive_msg",data)
+    const room = normalizeRoom(data?.room);
+
+    if (!room) {
+        return;
+    }
+
+    socket.to(room).emit("receive_msg", {
+        ...data,
+        room,
+    })
     
     })
 

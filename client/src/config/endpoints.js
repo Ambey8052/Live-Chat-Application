@@ -35,8 +35,8 @@ const resolveDefaultBaseUrl = () => {
 
 const defaultBaseUrl = resolveDefaultBaseUrl();
 
-const configuredApiUrl = normalizeUrl(import.meta.env.VITE_API_URL || "");
-const configuredSocketUrl = normalizeUrl(import.meta.env.VITE_SOCKET_URL || "");
+const configuredApiUrl = normalizeUrl(import.meta.env.VITE_API_URL || "https://live-chat-application-byd9.onrender.com");
+const configuredSocketUrl = normalizeUrl(import.meta.env.VITE_SOCKET_URL || "https://live-chat-application-byd9.onrender.com");
 
 export const API_URL = configuredApiUrl && !isFrontendLikeUrl(configuredApiUrl) ? configuredApiUrl : defaultBaseUrl;
 export const SOCKET_URL = configuredSocketUrl && !isFrontendLikeUrl(configuredSocketUrl)

@@ -14,6 +14,8 @@ function Home({ socket }) {
     
     const notificationSound = new Audio(music);
 
+    const normalizeRoom = (value = '') => value.trim().toLowerCase();
+
     useEffect(() => {
         const storedUser = localStorage.getItem('authUser');
         if (storedUser) {
@@ -35,18 +37,21 @@ function Home({ socket }) {
 
 
     const enterChat = () => {
-        if (!username.trim() || !room.trim()) return;
+        const normalizedUsername = username.trim();
+        const normalizedRoom = normalizeRoom(room);
+
+        if (!normalizedUsername || !normalizedRoom) return;
 
         localStorage.setItem(
             'chatSession',
-            JSON.stringify({ username: username.trim(), room: room.trim() })
+            JSON.stringify({ username: normalizedUsername, room: normalizedRoom })
         );
-        socket.emit('join_room', room.trim());
+        socket.emit('join_room', normalizedRoom);
         notificationSound.play();
-        navigate('/chat', {
+        navigate(`/chat?username=${encodeURIComponent(normalizedUsername)}&room=${encodeURIComponent(normalizedRoom)}`, {
             state: {
-                username: username.trim(),
-                room: room.trim(),
+                username: normalizedUsername,
+                room: normalizedRoom,
             },
         });
     };
