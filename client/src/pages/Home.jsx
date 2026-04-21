@@ -28,6 +28,7 @@ function Home({ socket }) {
     const handleLogout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('authUser');
+        localStorage.removeItem('chatSession');
         setAuthUser(null);
         navigate('/signin');
     };
@@ -36,6 +37,10 @@ function Home({ socket }) {
     const enterChat = () => {
         if (!username.trim() || !room.trim()) return;
 
+        localStorage.setItem(
+            'chatSession',
+            JSON.stringify({ username: username.trim(), room: room.trim() })
+        );
         socket.emit('join_room', room.trim());
         notificationSound.play();
         navigate('/chat', {

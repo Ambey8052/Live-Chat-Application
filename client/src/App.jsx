@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import io from 'socket.io-client';
 import Chatbox from './components/Chatbox.jsx';
 import Home from './pages/Home.jsx';
@@ -11,12 +11,24 @@ import { SOCKET_URL } from './config/endpoints.js';
 
 const socket = io.connect(SOCKET_URL);
 
+const getStoredChatSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem('chatSession') || 'null');
+  } catch {
+    return null;
+  }
+};
+
 function ChatRoute() {
   const location = useLocation();
-  const { username, room } = location.state || {};
+  const searchParams = new URLSearchParams(location.search);
+  const storedChatSession = getStoredChatSession();
+
+  const username = location.state?.username || searchParams.get('username') || storedChatSession?.username || '';
+  const room = location.state?.room || searchParams.get('room') || storedChatSession?.room || '';
 
   if (!username || !room) {
-    return <Navigate to="/" replace />;
+    return <Home socket={socket} />;
   }
 
   return <Chatbox socket={socket} username={username} room={room} />;
